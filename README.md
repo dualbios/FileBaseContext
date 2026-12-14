@@ -22,6 +22,7 @@ https://www.nuget.org/packages/FileBaseContext/
 | 2.0.x thru 4.0.x  | 8  |
 | 5.0.x thru 5.1.x  | 9  |
 | 6.0.x  | 10  |
+| 7.0.x  | 11  |
 
 ## Configure Database Context
 
@@ -75,6 +76,10 @@ protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 }
 ```
 Please find an example in the SimplePositiveTests class in the test project
+
+## Update for 7.0.0
+
+Upgraded to .NET 11 and EF Core 11
 
 ## Update for 6.0.0
 

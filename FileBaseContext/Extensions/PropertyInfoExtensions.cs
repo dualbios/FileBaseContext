@@ -19,7 +19,7 @@ internal static class PropertyInfoExtensions
                && propertyInfo.GetIndexParameters().Length == 0;
     }
 
-    public static bool IsEFIndexerProperty(this PropertyInfo propertyInfo)
+    public static bool IsEfIndexerProperty(this PropertyInfo propertyInfo)
     {
         if (propertyInfo.PropertyType == typeof(object))
         {

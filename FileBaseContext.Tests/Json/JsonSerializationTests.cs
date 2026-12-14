@@ -70,7 +70,7 @@ namespace FileBaseContext.Tests.Json
                 db.Add(new EntityHasByteArray()
                 {
                     Id = 1,
-                    ByteArray = new byte [] {},
+                    ByteArray = [],
                 });
                 db.SaveChanges();
             }
@@ -79,7 +79,7 @@ namespace FileBaseContext.Tests.Json
             {
                 var entity = db.EntitiesHaveByteArrays.Single();
                 Assert.IsNotNull(entity.ByteArray);
-                Assert.AreEqual(0, entity.ByteArray.Length);
+                Assert.IsEmpty(entity.ByteArray);
             }
         }
 
@@ -91,7 +91,7 @@ namespace FileBaseContext.Tests.Json
                 db.Add(new EntityHasByteArray()
                 {
                     Id = 1,
-                    ByteArray = new byte[] {0x00, 0x01, 0x02, 0x03},
+                    ByteArray = [0x00, 0x01, 0x02, 0x03],
                 });
                 db.SaveChanges();
             }
@@ -116,12 +116,12 @@ namespace FileBaseContext.Tests.Json
                 ]
                 """);
 
-            using (var db = CreateDbContext())
-            {
-                var entity = db.EntitiesHaveByteArrays.Single();
-                Assert.IsNotNull(entity.ByteArray);
-                CollectionAssert.AreEqual(new byte[] { 0x00, 0x01, 0x02, 0x03 }, entity.ByteArray);
-            }
+            using var db = CreateDbContext();
+
+            var entity = db.EntitiesHaveByteArrays.Single();
+            Assert.IsNotNull(entity.ByteArray);
+            CollectionAssert.AreEqual(new byte[] { 0x00, 0x01, 0x02, 0x03 }, entity.ByteArray);
+
         }
 
         [TestMethod]
@@ -136,12 +136,12 @@ namespace FileBaseContext.Tests.Json
                 ]
                 """);
 
-            using (var db = CreateDbContext())
-            {
-                var entity = db.EntitiesHaveByteArrays.Single();
-                Assert.IsNotNull(entity.ByteArray);
-                CollectionAssert.AreEqual(new byte[] { 0x00, 0x01, 0x02, 0x03 }, entity.ByteArray);
-            }
+            using var db = CreateDbContext();
+
+            var entity = db.EntitiesHaveByteArrays.Single();
+            Assert.IsNotNull(entity.ByteArray);
+            CollectionAssert.AreEqual(new byte[] { 0x00, 0x01, 0x02, 0x03 }, entity.ByteArray);
+
         }
 
         protected override TestDbContext CreateDbContext(DbContextOptions<TestDbContext> options)
@@ -159,19 +159,20 @@ namespace FileBaseContext.Tests.Json
         public class EntityHasByteArray
         {
             [Key]
-            public int Id { get; set; }
+            public int Id { get; init; }
 
-            public byte[]? ByteArray { get; set; }
+            public byte[]? ByteArray { get; init; }
         }
 
         public class EntityHasNullables
         {
             [Key]
-            public int Id { get; set; }
+            public int Id { get; init; }
 
-            public string? StringValue { get; set; }
+            [MaxLength(255)]
+            public string? StringValue { get; init; }
 
-            public int? IntValue { get; set; }
+            public int? IntValue { get; init; }
         }
     }
 }

@@ -20,8 +20,8 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
 {
     private const string RuntimeParameterPrefix = "entity_equality_";
 
-    private static readonly List<MethodInfo> SingleResultMethodInfos = new()
-    {
+    private static readonly List<MethodInfo> SingleResultMethodInfos =
+    [
         QueryableMethods.FirstWithPredicate,
         QueryableMethods.FirstWithoutPredicate,
         QueryableMethods.FirstOrDefaultWithPredicate,
@@ -34,7 +34,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
         QueryableMethods.LastWithoutPredicate,
         QueryableMethods.LastOrDefaultWithPredicate,
         QueryableMethods.LastOrDefaultWithoutPredicate
-    };
+    ];
 
     private static readonly MemberInfo ValueBufferIsEmpty = typeof(ValueBuffer).GetMember(nameof(ValueBuffer.IsEmpty))[0];
 
@@ -48,13 +48,16 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
         typeof(FileBaseContextExpressionTranslatingExpressionVisitor).GetTypeInfo().GetDeclaredMethod(nameof(GetParameterValue))!;
 
     private static readonly MethodInfo LikeMethodInfo = typeof(DbFunctionsExtensions).GetRuntimeMethod(
-        nameof(DbFunctionsExtensions.Like), new[] { typeof(DbFunctions), typeof(string), typeof(string) })!;
+        nameof(DbFunctionsExtensions.Like),
+        [typeof(DbFunctions), typeof(string), typeof(string)])!;
 
     private static readonly MethodInfo LikeMethodInfoWithEscape = typeof(DbFunctionsExtensions).GetRuntimeMethod(
-        nameof(DbFunctionsExtensions.Like), new[] { typeof(DbFunctions), typeof(string), typeof(string), typeof(string) })!;
+        nameof(DbFunctionsExtensions.Like),
+        [typeof(DbFunctions), typeof(string), typeof(string), typeof(string)])!;
 
     private static readonly MethodInfo RandomMethodInfo = typeof(DbFunctionsExtensions).GetRuntimeMethod(
-        nameof(DbFunctionsExtensions.Random), new[] { typeof(DbFunctions) })!;
+        nameof(DbFunctionsExtensions.Random),
+        [typeof(DbFunctions)])!;
 
     private static readonly MethodInfo RandomNextDoubleMethodInfo = typeof(Random).GetRuntimeMethod(
         nameof(Random.NextDouble), Type.EmptyTypes)!;
@@ -67,7 +70,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
     // Regex special chars defined here:
     // https://msdn.microsoft.com/en-us/library/4edbef7e(v=vs.110).aspx
     private static readonly char[] RegexSpecialChars
-        = { '.', '$', '^', '{', '[', '(', '|', ')', '*', '+', '?', '\\' };
+        = ['.', '$', '^', '{', '[', '(', '|', ')', '*', '+', '?', '\\'];
 
     private static readonly string DefaultEscapeRegexCharsPattern = BuildEscapeRegexCharsPattern(RegexSpecialChars);
 
@@ -649,7 +652,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
             }
 
             @object = left;
-            arguments = new[] { right };
+            arguments = [right];
         }
         else if (method.Name == nameof(object.Equals)
                  && methodCallExpression.Object == null
@@ -682,7 +685,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
                 return QueryCompilationContext.NotTranslatedExpression;
             }
 
-            arguments = new[] { left, right };
+            arguments = [left, right];
         }
         else if (method.IsGenericMethod
                  && method.GetGenericMethodDefinition().Equals(EnumerableMethods.Contains))
@@ -704,7 +707,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
                 return QueryCompilationContext.NotTranslatedExpression;
             }
 
-            arguments = new[] { enumerable, item };
+            arguments = [enumerable, item];
         }
         else if (methodCallExpression.Arguments.Count == 1
                  && method.IsContainsMethod())
@@ -727,7 +730,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
             }
 
             @object = enumerable;
-            arguments = new[] { item };
+            arguments = [item];
         }
         else
         {
@@ -1021,21 +1024,21 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
     }
 
     private static Expression ProcessSingleResultScalar(
-        FileBaseContextQueryExpression FileBaseContextQueryExpression,
+        FileBaseContextQueryExpression fileBaseContextQueryExpression,
         Expression readValueExpression,
         Type type)
     {
-        if (FileBaseContextQueryExpression.ServerQueryExpression is not NewExpression)
+        if (fileBaseContextQueryExpression.ServerQueryExpression is not NewExpression)
         {
             // The terminating operator is not applied
             // It is of FirstOrDefault kind
             // So we change to single column projection and then apply it.
-            FileBaseContextQueryExpression.ReplaceProjection(
+            fileBaseContextQueryExpression.ReplaceProjection(
                 new Dictionary<ProjectionMember, Expression> { { new ProjectionMember(), readValueExpression } });
-            FileBaseContextQueryExpression.ApplyProjection();
+            fileBaseContextQueryExpression.ApplyProjection();
         }
 
-        var serverQuery = FileBaseContextQueryExpression.ServerQueryExpression;
+        var serverQuery = fileBaseContextQueryExpression.ServerQueryExpression;
         serverQuery = ((LambdaExpression)((NewExpression)serverQuery).Arguments[0]).Body;
         if (serverQuery is UnaryExpression unaryExpression
             && unaryExpression.NodeType == ExpressionType.Convert
@@ -1047,7 +1050,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
         var valueBufferVariable = Expression.Variable(typeof(ValueBuffer));
         var readExpression = valueBufferVariable.CreateValueBufferReadValueExpression(type, index: 0, property: null);
         return Expression.Block(
-            variables: new[] { valueBufferVariable },
+            variables: [valueBufferVariable],
             Expression.Assign(valueBufferVariable, serverQuery),
             Expression.Condition(
                 Expression.MakeMemberAccess(valueBufferVariable, ValueBufferIsEmpty),
@@ -1334,7 +1337,7 @@ public class FileBaseContextExpressionTranslatingExpressionVisitor : ExpressionV
         }
 
         var getter = property.GetGetter();
-        return baseListParameter.Select(e => e != null ? (TProperty)getter.GetClrValue(e) : (TProperty)(object)null).ToList();
+        return [.. baseListParameter.Select(e => e != null ? (TProperty)getter.GetClrValue(e) : (TProperty)(object)null)];
     }
 
     private static ConstantExpression GetValue(Expression expression)

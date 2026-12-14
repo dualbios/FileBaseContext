@@ -28,7 +28,7 @@ namespace FileBaseContext.Tests
             using (var assertDb = CreateDbContext())
             {
                 var entities = assertDb.EntitiesHaveIdentity.ToList();
-                Assert.AreEqual(3, entities.Count);
+                Assert.HasCount(3, entities);
                 Assert.AreEqual(0, entities.Count(o => o.ExpectedId == 0));
                 foreach (var entity in entities)
                     Assert.AreEqual(entity.ExpectedId, entity.Id);
@@ -62,7 +62,7 @@ namespace FileBaseContext.Tests
             using (var assertDb = CreateDbContext())
             {
                 var entities = assertDb.EntitiesHaveIdentity.ToList();
-                Assert.AreEqual(6, entities.Count);
+                Assert.HasCount(6, entities);
                 Assert.AreEqual(0, entities.Count(o => o.ExpectedId == 0));
                 foreach (var entity in entities)
                     Assert.AreEqual(entity.ExpectedId, entity.Id);
@@ -87,16 +87,16 @@ namespace FileBaseContext.Tests
             // Assert
             using (var assertDb = CreateDbContext())
             {
-                var entity1s = assertDb.EntitiesHaveIdentity.ToList();
-                Assert.AreEqual(2, entity1s.Count);
-                Assert.AreEqual(0, entity1s.Count(o => o.ExpectedId == 0));
-                foreach (var entity in entity1s)
+                var entity1S = assertDb.EntitiesHaveIdentity.ToList();
+                Assert.HasCount(2, entity1S);
+                Assert.AreEqual(0, entity1S.Count(o => o.ExpectedId == 0));
+                foreach (var entity in entity1S)
                     Assert.AreEqual(entity.ExpectedId, entity.Id);
 
-                var entity2s = assertDb.EntitiesHaveIdentity2.ToList();
-                Assert.AreEqual(2, entity2s.Count);
-                Assert.AreEqual(0, entity2s.Count(o => o.ExpectedId == 0));
-                foreach (var entity in entity2s)
+                var entity2S = assertDb.EntitiesHaveIdentity2.ToList();
+                Assert.HasCount(2, entity2S);
+                Assert.AreEqual(0, entity2S.Count(o => o.ExpectedId == 0));
+                foreach (var entity in entity2S)
                     Assert.AreEqual(entity.ExpectedId, entity.Id);
             }
         }
@@ -119,7 +119,7 @@ namespace FileBaseContext.Tests
             using (var assertDb = CreateDbContext())
             {
                 var entities = assertDb.EntitiesHaveValueGenerator.ToList();
-                Assert.AreEqual(3, entities.Count);
+                Assert.HasCount(3, entities);
                 CollectionAssert.AreEqual(
                     (string[])["[0001]", "[0002]", "[0003]"],
                     entities.Select(o => o.Id).ToList());
@@ -151,25 +151,26 @@ namespace FileBaseContext.Tests
         public class EntityHasIdentity
         {
             [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-            public int Id { get; set; }
+            public int Id { get; init; }
 
-            public int ExpectedId { get; set; }
+            public int ExpectedId { get; init; }
         }
 
         public class EntityHasIdentity2
         {
             [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-            public int Id { get; set; }
+            public int Id { get; init; }
 
-            public int ExpectedId { get; set; }
+            public int ExpectedId { get; init; }
         }
 
         public class EntityHasValueGenerator
         {
             [Key]
-            public string Id { get; set; } = null!;
+            [MaxLength(255)]
+            public string Id { get; init; } = null!;
 
-            public int IdSource { get; set; }
+            public int IdSource { get; init; }
         }
 
         private sealed class TestValueGenerator

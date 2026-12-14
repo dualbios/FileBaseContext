@@ -33,6 +33,6 @@ public class FileBaseContextTableFactory : IFileBaseContextTableFactory
         return (Func<IFileBaseContextTable>)typeof(FileBaseContextTableFactory).GetTypeInfo()
             .GetDeclaredMethod(nameof(CreateFactory))!
             .MakeGenericMethod(entityType.FindPrimaryKey()!.GetKeyType())
-            .Invoke(null, new object[] { entityType, _serviceProvider, _options })!;
+            .Invoke(null, [entityType, _serviceProvider, _options])!;
     }
 }

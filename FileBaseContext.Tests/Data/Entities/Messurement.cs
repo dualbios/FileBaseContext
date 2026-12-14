@@ -2,10 +2,10 @@
 {
     public class Messurement : Base
     {
-        public TimeSpan TimeRead { get; set; }
+        public TimeSpan TimeRead { get; init; }
 
-        public TimeSpan TimeWrite { get; set; }
+        public TimeSpan TimeWrite { get; init; }
 
-        public int EntryCount { get; set; }
+        public int EntryCount { get; init; }
     }
 }

@@ -4,18 +4,18 @@ namespace kDg.FileBaseContext.Extensions;
 
 public class FileBaseContextTransactionManager : IDbContextTransactionManager
 {
-    private static readonly FileBaseContextTransaction _stubTransaction = new FileBaseContextTransaction();
+    private static readonly FileBaseContextTransaction StubTransaction = new FileBaseContextTransaction();
 
     public IDbContextTransaction CurrentTransaction { get; } = null;
 
     public IDbContextTransaction BeginTransaction()
     {
-        return _stubTransaction;
+        return StubTransaction;
     }
 
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = new CancellationToken())
     {
-        return Task.FromResult<IDbContextTransaction>(_stubTransaction);
+        return Task.FromResult<IDbContextTransaction>(StubTransaction);
     }
 
     public void CommitTransaction()

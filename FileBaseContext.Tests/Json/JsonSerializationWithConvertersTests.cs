@@ -24,7 +24,7 @@ namespace FileBaseContext.Tests.Json
 
             using (var db = CreateDbContext())
             {
-                var entity = db.EntityUsesStringValueConverter.Single();
+                var entity = db.EntitiesUseStringValueConverters.Single();
                 Assert.IsNull(entity.ConvertsToString);
             }
         }
@@ -44,7 +44,7 @@ namespace FileBaseContext.Tests.Json
 
             using (var db = CreateDbContext())
             {
-                var entity = db.EntityUsesStringValueConverter.Single();
+                var entity = db.EntitiesUseStringValueConverters.Single();
                 Assert.IsNotNull(entity.ConvertsToString);
                 Assert.AreEqual(string.Empty, entity.ConvertsToString.Value);
             }
@@ -65,7 +65,7 @@ namespace FileBaseContext.Tests.Json
 
             using (var db = CreateDbContext())
             {
-                var entity = db.EntityUsesStringValueConverter.Single();
+                var entity = db.EntitiesUseStringValueConverters.Single();
                 Assert.AreEqual("String1", entity.ConvertsToString?.Value);
             }
         }
@@ -138,7 +138,7 @@ namespace FileBaseContext.Tests.Json
             DbContextOptions<TestDbContext> options)
             : DbContext(options)
         {
-            public DbSet<EntityUsesStringValueConverter> EntityUsesStringValueConverter { get; set; } = null!;
+            public DbSet<EntityUsesStringValueConverter> EntitiesUseStringValueConverters { get; set; } = null!;
             public DbSet<EntityUsesBytesValueConverter> EntitiesUseBytesValueConverters { get; set; } = null!;
 
             protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -158,17 +158,17 @@ namespace FileBaseContext.Tests.Json
         public class EntityUsesStringValueConverter
         {
             [Key]
-            public int Id { get; set; }
+            public int Id { get; init; }
 
-            public ValueWrapper? ConvertsToString { get; set; }
+            public ValueWrapper? ConvertsToString { get; init; }
         }
 
         public class EntityUsesBytesValueConverter
         {
             [Key]
-            public int Id { get; set; }
+            public int Id { get; init; }
 
-            public ValueWrapper? ConvertsToBytes { get; set; }
+            public ValueWrapper? ConvertsToBytes { get; init; }
         }
 
         public record ValueWrapper(

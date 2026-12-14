@@ -9,12 +9,12 @@ internal class FileBaseContextStore : IFileBaseContextStore
 {
     private readonly IFileBaseContextTableFactory _tableFactory;
     private readonly bool _useNameMatching;
-    private object _lock = new();
+    private readonly Lock _lock = new();
     private Dictionary<object, IFileBaseContextTable> _tables;
 
-    public FileBaseContextStore(IFileBaseContextTableFactory FileBaseContextTableFactory, bool useNameMatching)
+    public FileBaseContextStore(IFileBaseContextTableFactory fileBaseContextTableFactory, bool useNameMatching)
     {
-        _tableFactory = FileBaseContextTableFactory;
+        _tableFactory = fileBaseContextTableFactory;
         _useNameMatching = useNameMatching;
     }
 
@@ -44,11 +44,15 @@ internal class FileBaseContextStore : IFileBaseContextStore
 
                 var updateAdapter = updateAdapterFactory.CreateStandalone();
                 var entries = new List<IUpdateEntry>();
-                foreach (var entityType in updateAdapter.Model.GetEntityTypes())
+                foreach (var entityType in designModel.GetEntityTypes())
                 {
+                    IEntityType targetEntityType = null;
                     foreach (var targetSeed in entityType.GetSeedData())
                     {
-                        var entry = updateAdapter.CreateEntry(targetSeed, entityType);
+                        targetEntityType ??= updateAdapter.Model.FindEntityType(entityType.Name)
+                            ?? throw new InvalidOperationException(
+                                $"Entity type '{entityType.Name}' was not found in the model used for seeding.");
+                        var entry = updateAdapter.CreateEntry(GetValues(targetSeed, targetEntityType), targetEntityType);
                         entry.EntityState = EntityState.Added;
                         entries.Add(entry);
                     }
@@ -61,15 +65,26 @@ internal class FileBaseContextStore : IFileBaseContextStore
         }
     }
 
+    private static Dictionary<IProperty, object> GetValues(IDictionary<string, object> seed, IEntityType entityType)
+    {
+        var values = new Dictionary<IProperty, object>();
+        foreach (var (name, value) in seed)
+        {
+            if (entityType.FindProperty(name) is { } property)
+            {
+                values[property] = value;
+            }
+        }
+
+        return values;
+    }
+
     public int ExecuteTransaction(IList<IUpdateEntry> entries)
     {
         var rowsAffected = 0;
 
-        lock (_lock)
-        {
-            for (var i = 0; i < entries.Count; i++)
-            {
-                var entry = entries[i];
+        lock (_lock) {
+            foreach (IUpdateEntry entry in entries) {
                 var entityType = entry.EntityType;
 
                 var table = EnsureTable(entityType);
@@ -122,7 +137,7 @@ internal class FileBaseContextStore : IFileBaseContextStore
 
             return EnsureTable(entityType).GetIntegerValueGenerator<TProperty>(
                 property,
-                entityType.GetDerivedTypesInclusive().Select(type => EnsureTable(type)).ToArray());
+                [.. entityType.GetDerivedTypesInclusive().Select(EnsureTable)]);
         }
     }
 

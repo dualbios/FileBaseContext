@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿#nullable disable
+using System.ComponentModel;
 using kDg.FileBaseContext.Serializers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -9,19 +10,19 @@ namespace FileBaseContext.Tests.Csv;
 public class CsvRowDataSerializer : IRowDataSerializer
 {
     private readonly string[] _columnNames;
-    private readonly IEntityType _entityType;
     private readonly object _keyValueFactory;
     private readonly IProperty[] _properties;
 
     public CsvRowDataSerializer(IEntityType entityType, object keyValueFactory)
     {
-        _entityType = entityType;
         _keyValueFactory = keyValueFactory;
-        _columnNames = entityType.GetProperties()
-                                 .Select(p => p.GetColumnName())
-                                 .ToArray();
+        _columnNames =
+        [
+            .. entityType.GetProperties()
+                         .Select(p => p.GetColumnName())
+        ];
 
-        _properties = entityType.GetProperties().ToArray();
+        _properties = [.. entityType.GetProperties()];
     }
 
     public string FileExtension => ".csv";
@@ -53,7 +54,7 @@ public class CsvRowDataSerializer : IRowDataSerializer
 
                 if (clrType == typeof(byte[]))
                 {
-                    if (columnValues[i] != null) val = Convert.ToBase64String(columnValues[i] as byte[]);
+                    if (columnValues[i] != null) val = Convert.ToBase64String((byte[])columnValues[i]);
                     //val = BitConverter.ToString(columnValues[i] as byte[]);
                     //val = JsonSerializer.Serialize(columnValues[i] as byte[], clrType).Trim('"');
                     //serialize byte array to file
@@ -83,6 +84,7 @@ public class CsvRowDataSerializer : IRowDataSerializer
         while (!reader.EndOfStream)
         {
             string line = reader.ReadLine();
+            if (line == null) break;
             rowIndex++;
             if (rowIndex == 1) continue;
 
@@ -134,6 +136,8 @@ public class CsvRowDataSerializer : IRowDataSerializer
 
             var keyValueFactory = (IPrincipalKeyValueFactory<TKey>)_keyValueFactory;
             TKey key = (TKey)keyValueFactory.CreateFromKeyValues(keyValues);
+            if (key is null)
+                throw new InvalidDataException($"Row {rowIndex} of the CSV file has an empty primary key value.");
 
             result.Add(key, cVal);
         }

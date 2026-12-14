@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Runtime.Serialization;
 
 namespace FileBaseContext.Tests.Data.Entities
@@ -6,51 +7,35 @@ namespace FileBaseContext.Tests.Data.Entities
     [DataContract]
     public class User : Base
     {
-        public User()
-        {
-            Test2 = Guid.NewGuid();
-        }
-
         [DataMember]
-        public string Username { get; set; }
+        [MaxLength(255)]
+        public string Username { get; set; } = null!;
 
-        public string Name { get; set; }
+        [MaxLength(255)]
+        public string Name { get; set; } = null!;
 
-        public int? Test { get; set; }
+        public int? Test { get; init; }
 
         [NotMapped]
-        public string Ignored { get; set; }
+        public string Ignored { get; init; } = null!;
 
-        public UserType Type { get; set; }
+        public UserType Type { get; init; }
         
-        public Guid Test2 { get; set; }
+        public Guid Test2 { get; init; } = Guid.NewGuid();
 
         [NotMapped]
-        public string[] VContents
-        {
-            get
-            {
-                if(Contents != null)
-                {
-                    return Contents.Select(c => c.Text).ToArray();
-                }
-                else
-                {
-                    return new string[] { };
-                }
-                
-            }
-        }
+        public string[] VContents => Contents?.Select(c => c.Text).ToArray() ?? [];
 
-        public virtual List<Content> Contents { get; set; }
+        public virtual List<Content>? Contents { get; init; }
 
-        public virtual List<Setting> Settings { get; set; }
+        public virtual List<Setting> Settings { get; init; } = null!;
 
         public enum UserType
         {
             Admin, User, Manager
         }
 
-        public string Comment { get; set; }
+        [MaxLength(255)]
+        public string Comment { get; set; } = null!;
     }
 }

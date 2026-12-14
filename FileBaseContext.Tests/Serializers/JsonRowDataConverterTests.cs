@@ -19,7 +19,7 @@ namespace FileBaseContext.Tests.Serializers
                 ],
                 "[]");
 
-            Assert.AreEqual(0, result.Count);
+            Assert.IsEmpty(result);
         }
 
         [TestMethod]
@@ -33,9 +33,9 @@ namespace FileBaseContext.Tests.Serializers
                 ],
                 "[{}]");
 
-            Assert.AreEqual(1, result.Count);
+            Assert.HasCount(1, result);
             var row = result[0];
-            Assert.AreEqual(3, row.Length);
+            Assert.HasCount(3, row);
             Assert.IsNull(row[0]);
             Assert.AreEqual(0, row[1]);
             Assert.IsNull(row[2]);
@@ -56,9 +56,9 @@ namespace FileBaseContext.Tests.Serializers
                 ]
                 """);
 
-            Assert.AreEqual(1, result.Count);
+            Assert.HasCount(1, result);
             var row = result[0];
-            Assert.AreEqual(1, row.Length);
+            Assert.HasCount(1, row);
             Assert.AreEqual("Value0", row[0]);
         }
 
@@ -81,9 +81,9 @@ namespace FileBaseContext.Tests.Serializers
                 ]
                 """);
 
-            Assert.AreEqual(1, result.Count);
+            Assert.HasCount(1, result);
             var row = result[0];
-            Assert.AreEqual(3, row.Length);
+            Assert.HasCount(3, row);
             Assert.AreEqual("Value0", row[0]);
             Assert.IsNull(row[1]);
             Assert.AreEqual("Value2", row[2]);
@@ -110,14 +110,14 @@ namespace FileBaseContext.Tests.Serializers
                 ]
                 """);
 
-            Assert.AreEqual(3, result.Count);
+            Assert.HasCount(3, result);
 
             CollectionAssert.AreEqual(
-                new int[] { 1, 1, 1, },
+                new[] { 1, 1, 1, },
                 result.Select(row => row.Length).ToList());
 
             CollectionAssert.AreEqual(
-                new string[] { "Row0", "Row1", "Row2", },
+                new[] { "Row0", "Row1", "Row2", },
                 result.Select(row => row[0]).ToList());
         }
 
@@ -204,17 +204,16 @@ namespace FileBaseContext.Tests.Serializers
                 ]
                 """);
 
-            Assert.AreEqual(false, result[0][0]);
+            Assert.IsFalse((bool?)result[0][0]);
             Assert.IsNull(result[0][1]);
 
-            Assert.AreEqual(false, result[1][0]);
+            Assert.IsFalse((bool?)result[1][0]);
             Assert.IsNull(result[1][1]);
 
-            Assert.AreEqual(true, result[2][0]);
-            Assert.AreEqual(false, result[2][1]);
+            Assert.IsTrue((bool?)result[2][0]);
+            Assert.IsFalse((bool?)result[2][1]);
 
             Assert.AreEqual(typeof(bool), result[1][0].GetType());
-            Assert.IsNull(result[1][1]?.GetType());
         }
 
         [TestMethod]
@@ -394,7 +393,7 @@ namespace FileBaseContext.Tests.Serializers
             var options = JsonRowDataSerializer.CreateJsonOptions(columns);
 
             var rowsData = JsonSerializer.Deserialize<List<JsonRowData>>(stream, options);
-            return rowsData!.Select(o => o.ColumnValues).ToList();
+            return [.. rowsData!.Select(o => o.ColumnValues)];
         }
 
         #endregion
@@ -555,7 +554,7 @@ namespace FileBaseContext.Tests.Serializers
                     new("Nullable", typeof(TimeSpan?)),
                 ],
                 [
-                    [default(TimeSpan), null],
+                    [TimeSpan.Zero, null],
                     [value, value],
                 ]);
 
@@ -581,18 +580,6 @@ namespace FileBaseContext.Tests.Serializers
                 "[\r\n  {\r\n    \"Value\": null\r\n  },\r\n  {\r\n    \"Value\": \"\"\r\n  },\r\n  {\r\n    \"Value\": \"AAECAw==\"\r\n  }\r\n]",
                 json);
         }
-
-        //private void AssertStrings(string str, string json)
-        //{
-        //    if (str.Length != json.Length)
-        //        Assert.Fail($"Strings have different length: {str.Length} != {json.Length}");
-
-        //    for (int index = 0; index < str.Length; index++)
-        //    {
-        //        if (str[index] != json[index])
-        //            Assert.Fail($"'{str[index]}' != '{json[index]}' at {index}.");
-        //    }
-        //}
 
         private static string Serialize(
             IEnumerable<JsonColumnInfo> columns,

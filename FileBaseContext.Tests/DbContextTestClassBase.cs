@@ -4,11 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Diagnostics.CodeAnalysis;
 using System.IO.Abstractions.TestingHelpers;
 using System.Text.Encodings.Web;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Unicode;
-using Microsoft.Extensions.DependencyInjection;
-using NetTopologySuite.IO.Converters;
 
 namespace FileBaseContext.Tests
 {
@@ -84,11 +80,16 @@ namespace FileBaseContext.Tests
 
         #region File Helpers
 
+        protected void AddDatabaseFile(string fileName, string content)
+        {
+            FileSystem.AddFile(GetDatabaseFullFileName(fileName), content);
+        }
+
         protected void AddDatabaseJsonFile(
             string fileName,
             [StringSyntax(StringSyntaxAttribute.Json)] string content)
         {
-            FileSystem.AddFile(GetDatabaseFullFileName(fileName), content);
+            AddDatabaseFile(fileName, content);
         }
 
         protected string ReadDatabaseFileText(string fileName)

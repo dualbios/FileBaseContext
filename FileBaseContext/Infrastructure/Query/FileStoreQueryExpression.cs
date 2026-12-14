@@ -31,8 +31,8 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
     private CloningExpressionVisitor _cloningExpressionVisitor;
 
     private Dictionary<ProjectionMember, Expression> _projectionMapping = new();
-    private readonly List<Expression> _clientProjections = new();
-    private readonly List<Expression> _projectionMappingExpressions = new();
+    private readonly List<Expression> _clientProjections = [];
+    private readonly List<Expression> _projectionMappingExpressions = [];
 
     private FileBaseContextQueryExpression(
         Expression serverQueryExpression,
@@ -154,7 +154,7 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
                 ValueBufferConstructor,
                 NewArrayInit(
                     typeof(object),
-                    selectorExpressions.Select(e => e.Type.IsValueType ? Convert(e, typeof(object)) : e).ToArray())),
+                    [.. selectorExpressions.Select(e => e.Type.IsValueType ? Convert(e, typeof(object)) : e)])),
             CurrentParameter);
 
         ServerQueryExpression = Call(
@@ -286,7 +286,7 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
                 ValueBufferConstructor,
                 NewArrayInit(
                     typeof(object),
-                    selectorExpressions.Select(e => e.Type.IsValueType ? Convert(e, typeof(object)) : e).ToArray())),
+                    [.. selectorExpressions.Select(e => e.Type.IsValueType ? Convert(e, typeof(object)) : e)])),
             CurrentParameter);
 
         ServerQueryExpression = Call(
@@ -418,7 +418,7 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
         ServerQueryExpression = Call(
             EnumerableMethods.DefaultIfEmptyWithArgument.MakeGenericMethod(typeof(ValueBuffer)),
             ServerQueryExpression,
-            Constant(new ValueBuffer(Enumerable.Repeat((object)null, _projectionMappingExpressions.Count).ToArray())));
+            Constant(new ValueBuffer([.. Enumerable.Repeat((object)null, _projectionMappingExpressions.Count)])));
     }
 
     public virtual void ApplyDistinct()
@@ -465,7 +465,7 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
                 ValueBufferConstructor,
                 NewArrayInit(
                     typeof(object),
-                    selectorExpressions.Select(e => e.Type.IsValueType ? Convert(e, typeof(object)) : e).ToArray())),
+                    [.. selectorExpressions.Select(e => e.Type.IsValueType ? Convert(e, typeof(object)) : e)])),
             CurrentParameter);
 
         ServerQueryExpression = Call(
@@ -568,8 +568,8 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
         var outerParameter = Parameter(typeof(ValueBuffer), "outer");
         var innerParameter = Parameter(typeof(ValueBuffer), "inner");
         var replacingVisitor = new ReplacingExpressionVisitor(
-            new Expression[] { CurrentParameter, innerQueryExpression.CurrentParameter },
-            new Expression[] { outerParameter, innerParameter });
+            [CurrentParameter, innerQueryExpression.CurrentParameter],
+            [outerParameter, innerParameter]);
 
         var selectorExpressions = _projectionMappingExpressions.Select(e => replacingVisitor.Visit(e)).ToList();
         var outerIndex = selectorExpressions.Count;
@@ -609,7 +609,7 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
             resultSelector,
             Constant(
                 new ValueBuffer(
-                    Enumerable.Repeat((object)null, selectorExpressions.Count - outerIndex).ToArray())));
+                    [.. Enumerable.Repeat((object)null, selectorExpressions.Count - outerIndex)])));
 
         var entityShaper = new StructuralTypeShaperExpression(innerEntityProjection.EntityType, innerEntityProjection, nullable: true);
         entityProjectionExpression.AddNavigationBinding(navigation, entityShaper);
@@ -778,8 +778,8 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
         var outerParameter = Parameter(typeof(ValueBuffer), "outer");
         var innerParameter = Parameter(typeof(ValueBuffer), "inner");
         var replacingVisitor = new ReplacingExpressionVisitor(
-            new Expression[] { CurrentParameter, innerQueryExpression.CurrentParameter },
-            new Expression[] { outerParameter, innerParameter });
+            [CurrentParameter, innerQueryExpression.CurrentParameter],
+            [outerParameter, innerParameter]);
         int outerIndex;
 
         if (outerClientEval)
@@ -931,7 +931,7 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
                     resultSelector,
                     Constant(
                         new ValueBuffer(
-                            Enumerable.Repeat((object)null, resultSelectorExpressions.Count - outerIndex).ToArray())));
+                            [.. Enumerable.Repeat((object)null, resultSelectorExpressions.Count - outerIndex)])));
             }
             else
             {
@@ -964,7 +964,7 @@ public partial class FileBaseContextQueryExpression : Expression, IPrintableExpr
 
         return New(
             transparentIdentifierType.GetTypeInfo().DeclaredConstructors.Single(),
-            new[] { outerShaperExpression, innerShaperExpression }, outerMemberInfo, innerMemberInfo);
+            [outerShaperExpression, innerShaperExpression], outerMemberInfo, innerMemberInfo);
 
         static Expression MakeNullable(Expression expression, bool nullable)
             => nullable

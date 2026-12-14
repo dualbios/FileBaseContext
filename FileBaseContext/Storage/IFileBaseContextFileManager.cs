@@ -5,9 +5,9 @@ namespace kDg.FileBaseContext.Storage;
 
 public interface IFileBaseContextFileManager
 {
-    void Init(IFileBaseContextScopedOptions _options);
+    void Init(IFileBaseContextScopedOptions options);
 
-    Dictionary<TKey, object[]> Load<TKey>(IEntityType _entityType, IRowDataSerializer serializer);
+    Dictionary<TKey, object[]> Load<TKey>(IEntityType entityType, IRowDataSerializer serializer);
 
-    void Save<TKey>(IEntityType _entityType, Dictionary<TKey, object[]> objectsMap, IRowDataSerializer serializer);
+    void Save<TKey>(IEntityType entityType, Dictionary<TKey, object[]> objectsMap, IRowDataSerializer serializer);
 }

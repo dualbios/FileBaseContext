@@ -151,7 +151,9 @@ public partial class FileBaseContextShapedQueryCompilingExpressionVisitor
             {
                 if (_enumerator == null)
                 {
-                    EntityFrameworkEventSource.Log.QueryExecuting();
+#pragma warning disable EF9101 // EntityFrameworkMetricsData is experimental; replaces the obsolete EntityFrameworkEventSource
+                    EntityFrameworkMetricsData.ReportQueryExecuting();
+#pragma warning restore EF9101
 
                     _enumerator = _innerEnumerable.GetEnumerator();
                     _queryContext.InitializeStateManager(_standAloneStateManager);

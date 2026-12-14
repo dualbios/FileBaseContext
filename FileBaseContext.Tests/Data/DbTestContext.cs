@@ -1,12 +1,8 @@
-﻿using System.IO.Abstractions.TestingHelpers;
-using System.Text.Encodings.Web;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Unicode;
+﻿using System.Globalization;
+using System.IO.Abstractions.TestingHelpers;
 using FileBaseContext.Tests.Data.Entities;
 using kDg.FileBaseContext.Extensions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.IO.Converters;
 
@@ -26,7 +22,7 @@ public class DbTestContext : DbContext
     public DbSet<ContentEntry> ContentEntries { get; set; }
     public DbSet<Content> Contents { get; set; }
     public DbSet<GenericTest<int>> Generics { get; set; }
-    public DbSet<Messurement> Messurements { get; set; }
+    public DbSet<Messurement> Measurements { get; set; }
     public DbSet<Setting> Settings { get; set; }
     public DbSet<SimpleEntity> SimpleEntities { get; set; }
     public DbSet<User> Users { get; set; }
@@ -58,18 +54,17 @@ public class DbTestContext : DbContext
 
         db.SaveChanges();
 
-        if (!db.Messurements.Any())
+        if (!db.Measurements.Any())
         {
-            var messurement = new Messurement()
+            db.Measurements.Add(new Messurement()
             {
                 Id = 1,
                 EntryCount = 12,
-                CreatedOn = DateTime.Parse("01/01/2001"),
-                UpdatedOn = DateTime.Parse("02/02/2002"),
-                TimeRead = TimeSpan.Parse("0:10"),
-                TimeWrite = TimeSpan.Parse("0:15")
-            };
-            db.Messurements.Add(messurement);
+                CreatedOn = DateTime.Parse("01/01/2001", CultureInfo.InvariantCulture),
+                UpdatedOn = DateTime.Parse("02/02/2002", CultureInfo.InvariantCulture),
+                TimeRead = TimeSpan.Parse("0:10", CultureInfo.InvariantCulture),
+                TimeWrite = TimeSpan.Parse("0:15", CultureInfo.InvariantCulture)
+            });
         }
 
         var user = new User()
@@ -80,26 +75,29 @@ public class DbTestContext : DbContext
             Type = User.UserType.User,
             CreatedOn = DateTime.Now,
             UpdatedOn = DateTime.MinValue,
-            Contents = new List<Content>()
-            {
-                new()
+            Contents =
+            [
+
+                new ()
                 {
                     Id = 55,
                     Text = "Content Text",
-                    Entries = new List<ContentEntry>()
-                    {
-                        new()
+                    Entries =
+                    [
+
+                        new ()
                         {
                             Id = 777,
                             Text = "uyiuyuiyiuyui"
                         }
-                    }
+                    ]
                 }
-            },
+            ],
             Ignored = "false",
-            Settings = new List<Setting>()
-            {
-                new()
+            Settings =
+            [
+
+                new ()
                 {
                     Id = 2,
                     CreatedOn = DateTime.Now,
@@ -107,7 +105,7 @@ public class DbTestContext : DbContext
                     Key = "key",
                     Value = "setting value"
                 }
-            }
+            ]
         };
 
         db.Users.Add(user);

@@ -81,11 +81,13 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
         var converters = _entityType.GetProperties().Select(p => p.GetValueConverter()).ToArray();
         foreach (var keyValuePair in list)
         {
-            result[keyValuePair.Key] = keyValuePair.Value.Select((value, index) =>
-            {
-                var converter = converters[index];
-                return converter == null ? value : conversionFunc(converter)(value);
-            }).ToArray();
+            result[keyValuePair.Key] =
+            [
+                .. keyValuePair.Value.Select((value, index) => {
+                    var converter = converters[index];
+                    return converter == null ? value : conversionFunc(converter)(value);
+                })
+            ];
         }
 
         return result;
@@ -107,7 +109,7 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
 
     public virtual IReadOnlyList<object[]> SnapshotRows()
     {
-        return new ReadOnlyCollection<object[]>(_rows.Values.ToList());
+        return new ReadOnlyCollection<object[]>([.. _rows.Values]);
     }
 
     public void Delete(IUpdateEntry entry)
@@ -145,7 +147,7 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
         }
         else
         {
-            throw new DbUpdateConcurrencyException("UpdateConcurrencyException", new[] { entry });
+            throw new DbUpdateConcurrencyException("UpdateConcurrencyException", [entry]);
         }
     }
 
@@ -183,7 +185,7 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
         }
         else
         {
-            throw new DbUpdateConcurrencyException("UpdateConcurrencyException", new[] { entry });
+            throw new DbUpdateConcurrencyException("UpdateConcurrencyException", [entry]);
         }
     }
 
@@ -200,7 +202,7 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
 
     private static List<ValueComparer> GetStructuralComparers(IEnumerable<IProperty> properties)
     {
-        return properties.Select(GetStructuralComparer).ToList();
+        return [.. properties.Select(GetStructuralComparer)];
     }
 
     private static bool IsConcurrencyConflict(
@@ -226,7 +228,7 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
     {
         throw new DbUpdateConcurrencyException(
             $"{entry.EntityType.DisplayName()},{concurrencyConflicts.Keys.Format()}",
-            new[] { entry });
+            [entry]);
     }
 
     public virtual FileBaseContextIntegerValueGenerator<TProperty> GetIntegerValueGenerator<TProperty>(

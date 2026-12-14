@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -20,11 +19,13 @@ internal class CsvRowDataSerializer : IRowDataSerializer
         _entityType = entityType;
         _keyValueFactory = keyValueFactory;
         _keyColumns = CreateKeyColumnsLookup(entityType);
-        _columnNames = entityType.GetProperties()
-                                 .Select(p => p.GetColumnName())
-                                 .ToArray();
+        _columnNames =
+        [
+            .. entityType.GetProperties()
+                         .Select(p => p.GetColumnName())
+        ];
 
-        _properties = entityType.GetProperties().ToArray();
+        _properties = [.. entityType.GetProperties()];
     }
 
     public string FileExtension => ".csv";
@@ -148,7 +149,7 @@ internal class CsvRowDataSerializer : IRowDataSerializer
                     columnValueBuilder.Remove(columnValueBuilder.Length - 1, 1);
                 columnValues.Add(columnValueBuilder.ToString());
 
-                return columnValues.ToArray();
+                return [.. columnValues];
             }
             else
             {
@@ -157,7 +158,7 @@ internal class CsvRowDataSerializer : IRowDataSerializer
         }
 
         columnValues.Add(columnValueBuilder.ToString());
-        return columnValues.ToArray();
+        return [.. columnValues];
     }
 
 
@@ -225,8 +226,10 @@ internal class CsvRowDataSerializer : IRowDataSerializer
                                     .Select(p => p.GetColumnName())
                                     .ToArray();
 
-        return entityType.FindPrimaryKey().Properties
+        return
+        [
+            .. entityType.FindPrimaryKey().Properties
                          .Select(p => Array.IndexOf(columnNames, p.GetColumnName()))
-                         .ToArray();
+        ];
     }
 }

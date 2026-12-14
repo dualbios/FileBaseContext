@@ -26,7 +26,7 @@ public class CsvSerializationWithConvertersTests
 
         using (CsvTestDbContext db = CreateDbContext())
         {
-            EntityUsesStringValueConverter entity = db.EntityUsesStringValueConverter.Single();
+            EntityUsesStringValueConverter entity = db.EntitiesUseStringValueConverters.Single();
             Assert.IsNull(entity.ConvertsToString);
         }
     }
@@ -46,8 +46,8 @@ public class CsvSerializationWithConvertersTests
 
         using (CsvTestDbContext db = CreateDbContext())
         {
-            EntityUsesStringValueConverter entity = db.EntityUsesStringValueConverter.Single();
-            Assert.AreEqual(String.Empty, entity.ConvertsToString.Value);
+            EntityUsesStringValueConverter entity = db.EntitiesUseStringValueConverters.Single();
+            Assert.AreEqual(String.Empty, entity.ConvertsToString?.Value);
         }
     }
 
@@ -66,8 +66,8 @@ public class CsvSerializationWithConvertersTests
 
         using (CsvTestDbContext db = CreateDbContext())
         {
-            db.EntityUsesStringValueConverter.Load();
-            EntityUsesStringValueConverter entity = db.EntityUsesStringValueConverter.Single();
+            db.EntitiesUseStringValueConverters.Load();
+            EntityUsesStringValueConverter entity = db.EntitiesUseStringValueConverters.Single();
             Assert.AreEqual("String1", entity.ConvertsToString?.Value);
         }
     }
@@ -88,7 +88,7 @@ public class CsvSerializationWithConvertersTests
         using (CsvTestDbContext db = CreateDbContext())
         {
             EntityUsesBytesValueConverter entity = db.EntitiesUseBytesValueConverters.Single();
-            Assert.AreEqual(String.Empty, entity.ConvertsToBytes.Value);
+            Assert.AreEqual(String.Empty, entity.ConvertsToBytes?.Value);
         }
     }
 
@@ -104,12 +104,12 @@ public class CsvSerializationWithConvertersTests
             });
             db.SaveChanges();
         }
-        string content = ReadDatabaseFileText(nameof(EntityUsesBytesValueConverter) + ".csv");
+        ReadDatabaseFileText(nameof(EntityUsesBytesValueConverter) + ".csv");
 
         using (CsvTestDbContext db = CreateDbContext())
         {
             EntityUsesBytesValueConverter entity = db.EntitiesUseBytesValueConverters.Single();
-            Assert.AreEqual(String.Empty, entity.ConvertsToBytes.Value);
+            Assert.AreEqual(String.Empty, entity.ConvertsToBytes?.Value);
         }
     }
 
@@ -126,7 +126,7 @@ public class CsvSerializationWithConvertersTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityUsesBytesValueConverter) + ".csv");
+        ReadDatabaseFileText(nameof(EntityUsesBytesValueConverter) + ".csv");
 
         using (CsvTestDbContext db = CreateDbContext())
         {
@@ -148,7 +148,7 @@ public class CsvSerializationWithConvertersTests
             DbContextOptions<CsvTestDbContext> options)
         : DbContext(options)
     {
-        public DbSet<EntityUsesStringValueConverter> EntityUsesStringValueConverter { get; set; } = null!;
+        public DbSet<EntityUsesStringValueConverter> EntitiesUseStringValueConverters { get; set; } = null!;
         public DbSet<EntityUsesBytesValueConverter> EntitiesUseBytesValueConverters { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -167,16 +167,16 @@ public class CsvSerializationWithConvertersTests
 
     public class EntityUsesStringValueConverter
     {
-        [Key] public int Id { get; set; }
+        [Key] public int Id { get; init; }
 
-        public ValueWrapper? ConvertsToString { get; set; }
+        public ValueWrapper? ConvertsToString { get; init; }
     }
 
     public class EntityUsesBytesValueConverter
     {
-        [Key] public int Id { get; set; }
+        [Key] public int Id { get; init; }
 
-        public ValueWrapper? ConvertsToBytes { get; set; }
+        public ValueWrapper? ConvertsToBytes { get; init; }
     }
 
     public record ValueWrapper(

@@ -37,8 +37,8 @@ public class EntityProjectionExpression : Expression, IPrintableExpression
         var readExpressionMap = new Dictionary<IProperty, MethodCallExpression>();
         foreach (var (property, methodCallExpression) in _readExpressionMap)
         {
-            if (derivedType.IsAssignableFrom(property.DeclaringEntityType)
-                || property.DeclaringEntityType.IsAssignableFrom(derivedType))
+            if (derivedType.IsAssignableFrom(property.DeclaringType.ContainingEntityType)
+                || property.DeclaringType.ContainingEntityType.IsAssignableFrom(derivedType))
             {
                 readExpressionMap[property] = methodCallExpression;
             }
@@ -49,8 +49,8 @@ public class EntityProjectionExpression : Expression, IPrintableExpression
 
     public virtual MethodCallExpression BindProperty(IProperty property)
     {
-        if (!EntityType.IsAssignableFrom(property.DeclaringEntityType)
-            && !property.DeclaringEntityType.IsAssignableFrom(EntityType))
+        if (!EntityType.IsAssignableFrom(property.DeclaringType.ContainingEntityType)
+            && !property.DeclaringType.ContainingEntityType.IsAssignableFrom(EntityType))
         {
             throw new InvalidOperationException(
                 "InMemoryStrings.UnableToBindMemberToEntityProjection(\"property\", property.Name, EntityType.DisplayName())");

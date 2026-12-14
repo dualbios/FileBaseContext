@@ -118,7 +118,7 @@ internal class FileBaseContextStore : IFileBaseContextStore
     {
         lock (_lock)
         {
-            var entityType = property.DeclaringEntityType;
+            var entityType = property.DeclaringType.ContainingEntityType;
 
             return EnsureTable(entityType).GetIntegerValueGenerator<TProperty>(
                 property,

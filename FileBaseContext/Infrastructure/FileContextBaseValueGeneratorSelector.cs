@@ -12,16 +12,16 @@ namespace kDg.FileBaseContext.Infrastructure
     {
         private readonly IFileBaseContextStore _store = database.Store;
 
-        public override ValueGenerator Select(IProperty property, ITypeBase typeBase)
+        public override bool TrySelect(IProperty property, ITypeBase typeBase, [NotNullWhen(true)] out ValueGenerator valueGenerator)
         {
             if (property.GetValueGeneratorFactory() == null
                 && property.ClrType.IsInteger()
                 && property.ClrType.UnwrapNullableType() != typeof(char))
             {
                 var type = property.ClrType.UnwrapNullableType().UnwrapEnumType();
-                if (FindGenerator(property, type, out var generator))
+                if (FindGenerator(property, type, out valueGenerator))
                 {
-                    return generator;
+                    return true;
                 }
 
                 throw new ArgumentException(
@@ -29,7 +29,7 @@ namespace kDg.FileBaseContext.Infrastructure
                     nameof(property));
             }
 
-            return base.Select(property, typeBase);
+            return base.TrySelect(property, typeBase, out valueGenerator);
         }
 
         protected override ValueGenerator FindForType(IProperty property, ITypeBase typeBase, Type clrType)

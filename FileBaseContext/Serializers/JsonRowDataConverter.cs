@@ -8,13 +8,17 @@ namespace kDg.FileBaseContext.Serializers
         IEnumerable<JsonColumnInfo> columns)
         : JsonConverter<JsonRowData>
     {
-        private readonly string[] _columnNames = columns
-            .Select(t => t.ColumnName)
-            .ToArray();
+        private readonly string[] _columnNames =
+        [
+            .. columns
+                .Select(t => t.ColumnName)
+        ];
 
-        private readonly Type[] _storeTypes = columns
-            .Select(t => t.StoreType)
-            .ToArray();
+        private readonly Type[] _storeTypes =
+        [
+            .. columns
+                .Select(t => t.StoreType)
+        ];
 
         public override JsonRowData Read(
             ref Utf8JsonReader reader,

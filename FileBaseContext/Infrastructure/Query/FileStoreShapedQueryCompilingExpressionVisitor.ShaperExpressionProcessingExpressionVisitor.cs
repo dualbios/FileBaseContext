@@ -28,30 +28,30 @@ public partial class FileBaseContextShapedQueryCompilingExpressionVisitor
         private static readonly MethodInfo CollectionAccessorAddMethodInfo
             = typeof(IClrCollectionAccessor).GetTypeInfo().GetDeclaredMethod(nameof(IClrCollectionAccessor.Add))!;
 
-        private readonly FileBaseContextShapedQueryCompilingExpressionVisitor _FileBaseContextShapedQueryCompilingExpressionVisitor;
+        private readonly FileBaseContextShapedQueryCompilingExpressionVisitor _fileBaseContextShapedQueryCompilingExpressionVisitor;
         private readonly bool _tracking;
         private ParameterExpression _valueBufferParameter;
 
         private readonly Dictionary<Expression, ParameterExpression> _mapping = new();
-        private readonly List<ParameterExpression> _variables = new();
-        private readonly List<Expression> _expressions = new();
+        private readonly List<ParameterExpression> _variables = [];
+        private readonly List<Expression> _expressions = [];
         private readonly Dictionary<ParameterExpression, Dictionary<IProperty, int>> _materializationContextBindings = new();
 
         public ShaperExpressionProcessingExpressionVisitor(
-            FileBaseContextShapedQueryCompilingExpressionVisitor FileBaseContextShapedQueryCompilingExpressionVisitor,
-            FileBaseContextQueryExpression FileBaseContextQueryExpression,
+            FileBaseContextShapedQueryCompilingExpressionVisitor fileBaseContextShapedQueryCompilingExpressionVisitor,
+            FileBaseContextQueryExpression fileBaseContextQueryExpression,
             bool tracking)
         {
-            _FileBaseContextShapedQueryCompilingExpressionVisitor = FileBaseContextShapedQueryCompilingExpressionVisitor;
-            _valueBufferParameter = FileBaseContextQueryExpression.CurrentParameter;
+            _fileBaseContextShapedQueryCompilingExpressionVisitor = fileBaseContextShapedQueryCompilingExpressionVisitor;
+            _valueBufferParameter = fileBaseContextQueryExpression.CurrentParameter;
             _tracking = tracking;
         }
 
         private ShaperExpressionProcessingExpressionVisitor(
-            FileBaseContextShapedQueryCompilingExpressionVisitor FileBaseContextShapedQueryCompilingExpressionVisitor,
+            FileBaseContextShapedQueryCompilingExpressionVisitor fileBaseContextShapedQueryCompilingExpressionVisitor,
             bool tracking)
         {
-            _FileBaseContextShapedQueryCompilingExpressionVisitor = FileBaseContextShapedQueryCompilingExpressionVisitor;
+            _fileBaseContextShapedQueryCompilingExpressionVisitor = fileBaseContextShapedQueryCompilingExpressionVisitor;
             _tracking = tracking;
         }
 
@@ -79,7 +79,7 @@ public partial class FileBaseContextShapedQueryCompilingExpressionVisitor
                         variable = Expression.Parameter(entityShaperExpression.StructuralType.ClrType);
                         _variables.Add(variable);
                         var innerShaper =
-                            _FileBaseContextShapedQueryCompilingExpressionVisitor.InjectStructuralTypeMaterializers(entityShaperExpression);
+                            _fileBaseContextShapedQueryCompilingExpressionVisitor.InjectStructuralTypeMaterializers(entityShaperExpression);
                         innerShaper = Visit(innerShaper);
                         _expressions.Add(Expression.Assign(variable, innerShaper));
                         _mapping[key] = variable;
@@ -128,7 +128,7 @@ public partial class FileBaseContextShapedQueryCompilingExpressionVisitor
                     {
                         var collectionResultShaperExpression = (CollectionResultShaperExpression)includeExpression.NavigationExpression;
                         var shaperLambda = new ShaperExpressionProcessingExpressionVisitor(
-                                _FileBaseContextShapedQueryCompilingExpressionVisitor, _tracking)
+                                _fileBaseContextShapedQueryCompilingExpressionVisitor, _tracking)
                             .ProcessShaper(collectionResultShaperExpression.InnerShaper);
                         _expressions.Add(
                             Expression.Call(
@@ -175,7 +175,7 @@ public partial class FileBaseContextShapedQueryCompilingExpressionVisitor
                     var collectionType = collectionAccessor?.CollectionType ?? collectionResultShaperExpression.Type;
                     var elementType = collectionResultShaperExpression.ElementType;
                     var shaperLambda = new ShaperExpressionProcessingExpressionVisitor(
-                            _FileBaseContextShapedQueryCompilingExpressionVisitor, _tracking)
+                            _fileBaseContextShapedQueryCompilingExpressionVisitor, _tracking)
                         .ProcessShaper(collectionResultShaperExpression.InnerShaper);
 
                     return Expression.Call(
@@ -189,7 +189,7 @@ public partial class FileBaseContextShapedQueryCompilingExpressionVisitor
                 case SingleResultShaperExpression singleResultShaperExpression:
                 {
                     var shaperLambda = new ShaperExpressionProcessingExpressionVisitor(
-                            _FileBaseContextShapedQueryCompilingExpressionVisitor, _tracking)
+                            _fileBaseContextShapedQueryCompilingExpressionVisitor, _tracking)
                         .ProcessShaper(singleResultShaperExpression.InnerShaper);
 
                     return Expression.Call(
@@ -219,7 +219,7 @@ public partial class FileBaseContextShapedQueryCompilingExpressionVisitor
                     = queryExpression.GetProjection(projectionBindingExpression).GetConstantValue<Dictionary<IProperty, int>>();
 
                 var updatedExpression = newExpression.Update(
-                    new[] { Expression.Constant(ValueBuffer.Empty), newExpression.Arguments[1] });
+                    [Expression.Constant(ValueBuffer.Empty), newExpression.Arguments[1]]);
 
                 return Expression.MakeBinary(ExpressionType.Assign, binaryExpression.Left, updatedExpression);
             }

@@ -31,7 +31,7 @@ public class CsvSerializationTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
         using (var db = CreateDbContext())
         {
             var entityWithNulls = db.EntitiesHaveNullables.Single(o => o.Id == 1);
@@ -59,7 +59,7 @@ public class CsvSerializationTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
         using (var db = CreateDbContext())
         {
             var entity = db.EntitiesHaveNullables.Single();
@@ -81,7 +81,7 @@ public class CsvSerializationTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
         using (var db = CreateDbContext())
         {
             var entity = db.EntitiesHaveNullables.Single();
@@ -103,7 +103,7 @@ public class CsvSerializationTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasNullablesStringColumnInMiddle) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasNullablesStringColumnInMiddle) + ".csv");
         using (var db = CreateDbContext())
         {
             var entity = db.EntitiesHaveNullablesAndStringColumnInMiddle.Single();
@@ -125,7 +125,7 @@ public class CsvSerializationTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasNullablesStringColumnInMiddle) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasNullablesStringColumnInMiddle) + ".csv");
         using (var db = CreateDbContext())
         {
             var entity = db.EntitiesHaveNullablesAndStringColumnInMiddle.Single();
@@ -147,7 +147,7 @@ public class CsvSerializationTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
         using (var db = CreateDbContext())
         {
             var entity = db.EntitiesHaveNullables.Single();
@@ -169,7 +169,7 @@ public class CsvSerializationTests
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasNullables) + ".csv");
         using (var db = CreateDbContext())
         {
             var entity = db.EntitiesHaveNullables.Single();
@@ -194,7 +194,7 @@ public class CsvSerializationTests
         {
             var entity = db.EntitiesHaveByteArrays.Single();
             Assert.IsNotNull(entity.ByteArray);
-            Assert.AreEqual(0, entity.ByteArray.Length);
+            Assert.IsEmpty(entity.ByteArray);
         }
     }
 
@@ -206,17 +206,17 @@ public class CsvSerializationTests
             db.Add(new EntityHasByteArray()
             {
                 Id = 1,
-                ByteArray = new byte[] { }
+                ByteArray = []
             });
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasByteArray) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasByteArray) + ".csv");
         using (var db = CreateDbContext())
         {
             var entity = db.EntitiesHaveByteArrays.Single();
             Assert.IsNotNull(entity.ByteArray);
-            Assert.AreEqual(0, entity.ByteArray.Length);
+            Assert.IsEmpty(entity.ByteArray);
         }
     }
 
@@ -228,12 +228,12 @@ public class CsvSerializationTests
             db.Add(new EntityHasByteArray()
             {
                 Id = 1,
-                ByteArray = new byte[] { 0x00, 0x01, 0x02, 0x03 }
+                ByteArray = [0x00, 0x01, 0x02, 0x03]
             });
             db.SaveChanges();
         }
 
-        string content = ReadDatabaseFileText(nameof(EntityHasByteArray) + ".csv");
+        ReadDatabaseFileText(nameof(EntityHasByteArray) + ".csv");
 
         using (var db = CreateDbContext())
         {
@@ -246,17 +246,17 @@ public class CsvSerializationTests
     [TestMethod]
     public void CanDeserializeByteArraysFromCsv()
     {
-        AddDatabaseJsonFile("EntityHasByteArray.csv",
+        AddDatabaseFile("EntityHasByteArray.csv",
                             "Id,ByteArray" + Environment.NewLine +
                             "1,AAECAw==" + Environment.NewLine);
-        string content = ReadDatabaseFileText("EntityHasByteArray.csv");
+        ReadDatabaseFileText("EntityHasByteArray.csv");
 
-        using (var db = CreateDbContext())
-        {
-            var entity = db.EntitiesHaveByteArrays.Single();
-            Assert.IsNotNull(entity.ByteArray);
-            CollectionAssert.AreEqual(new byte[] { 0x00, 0x01, 0x02, 0x03 }, entity.ByteArray);
-        }
+        using var db = CreateDbContext();
+
+        var entity = db.EntitiesHaveByteArrays.Single();
+        Assert.IsNotNull(entity.ByteArray);
+        CollectionAssert.AreEqual(new byte[] { 0x00, 0x01, 0x02, 0x03 }, entity.ByteArray);
+
     }
 
     protected override void ConfigureDbContextOptions(DbContextOptionsBuilder<CsvTestDbContext> options)
@@ -284,26 +284,28 @@ public class CsvSerializationTests
 
     public class EntityHasByteArray
     {
-        [Key] public int Id { get; set; }
+        [Key] public int Id { get; init; }
 
-        public byte[]? ByteArray { get; set; }
+        public byte[]? ByteArray { get; init; }
     }
 
     public class EntityHasNullables
     {
-        [Key] public int Id { get; set; }
+        [Key] public int Id { get; init; }
 
-        public string? StringValue { get; set; }
+        [MaxLength(255)]
+        public string? StringValue { get; init; }
 
-        public int? IntValue { get; set; }
+        public int? IntValue { get; init; }
     }
 
     public class EntityHasNullablesStringColumnInMiddle
     {
-        [Key] public int Id { get; set; }
+        [Key] public int Id { get; init; }
 
-        public string? FStringValue { get; set; }
+        [MaxLength(255)]
+        public string? FStringValue { get; init; }
 
-        public int? IntValue { get; set; }
+        public int? IntValue { get; init; }
     }
 }

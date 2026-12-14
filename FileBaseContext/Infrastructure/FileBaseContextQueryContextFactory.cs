@@ -12,12 +12,12 @@ public class FileBaseContextQueryContextFactory : IQueryContextFactory
 
     public FileBaseContextQueryContextFactory(
         QueryContextDependencies dependencies,
-        IFileBaseContextStoreCache FileBaseContextStoreCache,
+        IFileBaseContextStoreCache fileBaseContextStoreCache,
         IDbContextOptions contextOptions)
     {
         //_store = storeCache.GetStore(contextOptions);
         _dependencies = dependencies;
-        _store = FileBaseContextStoreCache.GetStore(contextOptions);
+        _store = fileBaseContextStoreCache.GetStore(contextOptions);
     }
 
     public virtual QueryContext Create()

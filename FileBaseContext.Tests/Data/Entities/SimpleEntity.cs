@@ -1,7 +1,10 @@
-﻿namespace FileBaseContext.Tests.Data.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace FileBaseContext.Tests.Data.Entities;
 
 public class SimpleEntity
 {
-    public int Id { get; set; }
-    public string Name { get; set; }
+    public int Id { get; init; }
+    [MaxLength(255)]
+    public string Name { get; init; } = null!;
 }

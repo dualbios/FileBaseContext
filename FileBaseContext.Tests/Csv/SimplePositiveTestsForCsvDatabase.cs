@@ -1,5 +1,6 @@
 ﻿using FileBaseContext.Tests.Data;
 using FileBaseContext.Tests.Data.Entities;
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using static FileBaseContext.Tests.Data.Entities.User;
 
@@ -13,7 +14,7 @@ public class SimplePositiveTestsForCsvDatabase
     public void ReadFromFile()
     {
         //arrange
-        AddDatabaseJsonFile("User.csv", """
+        AddDatabaseFile("User.csv", """
 Id, Comment, CreatedOn, Name, Test, Test2, Type, UpdatedOn, Username
 1,"",01/01/2000 00:00:00,john_doe,,e4030155-ef22-4954-9b7c-c9ee398a8086,User,01/01/0001 00:00:00,john_doe_name
 2,"NoComments.
@@ -26,29 +27,29 @@ New line of comments",01/01/2000 00:00:00,jane_smith,42,e4030155-ef22-4954-9b7c-
         context.Users.Load();
 
         //assert
-        string content = ReadDatabaseFileText(nameof(User) + ".csv");
+        ReadDatabaseFileText(nameof(User) + ".csv");
 
         Assert.AreEqual(2, context.Users.Count());
 
         User user0 = context.Users.Local.ElementAt(0);
         Assert.AreEqual(1, user0.Id);
         Assert.AreEqual("john_doe", user0.Name);
-        Assert.AreEqual(DateTime.Parse("01/01/2000 00:00:00"), user0.CreatedOn);
+        Assert.AreEqual(DateTime.Parse("01/01/2000 00:00:00", CultureInfo.InvariantCulture), user0.CreatedOn);
         Assert.IsNull(user0.Test);
         Assert.AreEqual(Guid.Parse("e4030155-ef22-4954-9b7c-c9ee398a8086"), user0.Test2);
         Assert.AreEqual(UserType.User, user0.Type);
-        Assert.AreEqual(DateTime.Parse("01/01/0001 00:00:00"), user0.UpdatedOn);
+        Assert.AreEqual(DateTime.Parse("01/01/0001 00:00:00", CultureInfo.InvariantCulture), user0.UpdatedOn);
         Assert.AreEqual("john_doe_name", user0.Username);
         TestHelpers.AssertString("", user0.Comment);
 
         User user1 = context.Users.Local.ElementAt(1);
         Assert.AreEqual(2, user1.Id);
         Assert.AreEqual("jane_smith", user1.Name);
-        Assert.AreEqual(DateTime.Parse("01/01/2000 00:00:00"), user1.CreatedOn);
+        Assert.AreEqual(DateTime.Parse("01/01/2000 00:00:00", CultureInfo.InvariantCulture), user1.CreatedOn);
         Assert.AreEqual(42, user1.Test);
         Assert.AreEqual(Guid.Parse("e4030155-ef22-4954-9b7c-c9ee398a8082"), user1.Test2);
         Assert.AreEqual(UserType.Manager, user1.Type);
-        Assert.AreEqual(DateTime.Parse("01/01/0001 00:00:00"), user1.UpdatedOn);
+        Assert.AreEqual(DateTime.Parse("01/01/0001 00:00:00", CultureInfo.InvariantCulture), user1.UpdatedOn);
         Assert.AreEqual("jane_smith_name", user1.Username);
         TestHelpers.AssertString("""
         NoComments.
@@ -65,11 +66,11 @@ New line of comments",01/01/2000 00:00:00,jane_smith,42,e4030155-ef22-4954-9b7c-
         {
             Id = 1,
             Name = "john_doe",
-            CreatedOn = DateTime.Parse("01/01/2000 11:12:13"),
+            CreatedOn = DateTime.Parse("01/01/2000 11:12:13", CultureInfo.InvariantCulture),
             Test = null,
             Test2 = Guid.Parse("e4030155-ef22-4954-9b7c-c9ee398a8086"),
             Type = UserType.User,
-            UpdatedOn = DateTime.Parse("01/01/0001 00:00:00"),
+            UpdatedOn = DateTime.Parse("01/01/0001 00:00:00", CultureInfo.InvariantCulture),
             Username = "john, \"doe\"; name",
             Comment = @"No comments.
 New line."
@@ -80,7 +81,7 @@ New line."
         context.SaveChanges();
 
         //assert
-        string content = ReadDatabaseFileText(nameof(User) + ".csv");
+        ReadDatabaseFileText(nameof(User) + ".csv");
 
         Assert.AreEqual(1, FileSystem.AllFiles.Count());
         Assert.IsTrue(FileSystem.AllFiles.Any(x => x.Contains("User.csv")));
@@ -103,11 +104,11 @@ New line."
         {
             Id = 1,
             Name = "john_doe",
-            CreatedOn = DateTime.Parse("01/01/2000 00:00:00"),
+            CreatedOn = DateTime.Parse("01/01/2000 00:00:00", CultureInfo.InvariantCulture),
             Test = null,
             Test2 = Guid.Parse("e4030155-ef22-4954-9b7c-c9ee398a8086"),
             Type = UserType.User,
-            UpdatedOn = DateTime.Parse("01/01/0001 00:00:00"),
+            UpdatedOn = DateTime.Parse("01/01/0001 00:00:00", CultureInfo.InvariantCulture),
             Username = "john_doe_name"
         };
         context.Users.Add(user);
@@ -120,7 +121,7 @@ New line."
         actContext.SaveChanges();
 
         // assert
-        string content = ReadDatabaseFileText(nameof(User) + ".csv");
+        ReadDatabaseFileText(nameof(User) + ".csv");
 
         CsvDbTestContext asserContext = CreateDbContext();
         asserContext.Users.Load();
@@ -128,11 +129,11 @@ New line."
 
         Assert.AreEqual(1, assertUser.Id);
         Assert.AreEqual("john_doe_changed", assertUser.Name);
-        Assert.AreEqual(DateTime.Parse("01/01/2000 00:00:00"), assertUser.CreatedOn);
+        Assert.AreEqual(DateTime.Parse("01/01/2000 00:00:00", CultureInfo.InvariantCulture), assertUser.CreatedOn);
         Assert.IsNull(assertUser.Test);
         Assert.AreEqual(Guid.Parse("e4030155-ef22-4954-9b7c-c9ee398a8086"), assertUser.Test2);
         Assert.AreEqual(UserType.User, assertUser.Type);
-        Assert.AreEqual(DateTime.Parse("01/01/0001 00:00:00"), assertUser.UpdatedOn);
+        Assert.AreEqual(DateTime.Parse("01/01/0001 00:00:00", CultureInfo.InvariantCulture), assertUser.UpdatedOn);
         Assert.AreEqual("john_doe_name", assertUser.Username);
     }
 

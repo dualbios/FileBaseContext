@@ -1,4 +1,5 @@
 ﻿using System.IO.Abstractions.TestingHelpers;
+using System.Globalization;
 using FileBaseContext.Tests.Data.Entities;
 using kDg.FileBaseContext.Extensions;
 using kDg.FileBaseContext.Serializers;
@@ -54,10 +55,10 @@ public class CsvDbTestContext : DbContext
             {
                 Id = 1,
                 EntryCount = 12,
-                CreatedOn = DateTime.Parse("01/01/2001"),
-                UpdatedOn = DateTime.Parse("02/02/2002"),
-                TimeRead = TimeSpan.Parse("0:10"),
-                TimeWrite = TimeSpan.Parse("0:15")
+                CreatedOn = DateTime.Parse("01/01/2001", CultureInfo.InvariantCulture),
+                UpdatedOn = DateTime.Parse("02/02/2002", CultureInfo.InvariantCulture),
+                TimeRead = TimeSpan.Parse("0:10", CultureInfo.InvariantCulture),
+                TimeWrite = TimeSpan.Parse("0:15", CultureInfo.InvariantCulture)
             };
             db.Messurements.Add(messurement);
         }
@@ -70,26 +71,29 @@ public class CsvDbTestContext : DbContext
             Type = User.UserType.User,
             CreatedOn = DateTime.Now,
             UpdatedOn = DateTime.MinValue,
-            Contents = new List<Content>()
-            {
-                new()
+            Contents =
+            [
+
+                new ()
                 {
                     Id = 55,
                     Text = "Content Text",
-                    Entries = new List<ContentEntry>()
-                    {
-                        new()
+                    Entries =
+                    [
+
+                        new ()
                         {
                             Id = 777,
                             Text = "uyiuyuiyiuyui"
                         }
-                    }
+                    ]
                 }
-            },
+            ],
             Ignored = "false",
-            Settings = new List<Setting>()
-            {
-                new()
+            Settings =
+            [
+
+                new ()
                 {
                     Id = 2,
                     CreatedOn = DateTime.Now,
@@ -97,7 +101,7 @@ public class CsvDbTestContext : DbContext
                     Key = "key",
                     Value = "setting value"
                 }
-            }
+            ]
         };
 
         db.Users.Add(user);

@@ -31,9 +31,11 @@ public class JsonRowDataSerializer : IRowDataSerializer
                 .Select(p => p.GetColumnName())
                 .ToArray();
 
-            return entityType.FindPrimaryKey().Properties
-                .Select(p => Array.IndexOf(columnNames, p.GetColumnName()))
-                .ToArray();
+            return
+            [
+                .. entityType.FindPrimaryKey().Properties
+                             .Select(p => Array.IndexOf(columnNames, p.GetColumnName()))
+            ];
         }
     }
 
@@ -85,7 +87,7 @@ public class JsonRowDataSerializer : IRowDataSerializer
         }
         
         // Merge the provided JsonSerializerOptions with the default options
-        IList<JsonConverter> converters = serializerOptions.Converters.ToList();
+        IList<JsonConverter> converters = [.. serializerOptions.Converters];
         serializerOptions.Converters.Clear();
 
         foreach (JsonConverter converter in converters.Concat(jsonOptions.Converters).Distinct()) {

@@ -17,9 +17,9 @@ public class FileBaseContextFileManager : IFileBaseContextFileManager
         _fileSystem = fileSystem;
     }
 
-    public string GetFileName(IEntityType _entityType, IRowDataSerializer serializer)
+    private string GetFileName(IEntityType entityType, IRowDataSerializer serializer)
     {
-        string name = _entityType.GetTableName().GetValidFileName();
+        string name = entityType.GetTableName().GetValidFileName();
 
         string path = string.IsNullOrEmpty(_location)
             ? _fileSystem.Path.Combine(AppContext.BaseDirectory, _databasename)
@@ -36,12 +36,12 @@ public class FileBaseContextFileManager : IFileBaseContextFileManager
         _location = options.Location;
     }
 
-    public Dictionary<TKey, object[]> Load<TKey>(IEntityType _entityType, IRowDataSerializer serializer)
+    public Dictionary<TKey, object[]> Load<TKey>(IEntityType entityType, IRowDataSerializer serializer)
     {
         var rows = new Dictionary<TKey, object[]>();
         try
         {
-            string path = GetFileName(_entityType, serializer);
+            string path = GetFileName(entityType, serializer);
             using var stream = _fileSystem.File.OpenRead(path);
             serializer.Deserialize(stream, rows);
         }
@@ -53,9 +53,9 @@ public class FileBaseContextFileManager : IFileBaseContextFileManager
         return rows;
     }
 
-    public void Save<TKey>(IEntityType _entityType, Dictionary<TKey, object[]> objectsMap, IRowDataSerializer serializer)
+    public void Save<TKey>(IEntityType entityType, Dictionary<TKey, object[]> objectsMap, IRowDataSerializer serializer)
     {
-        string path = GetFileName(_entityType, serializer);
+        string path = GetFileName(entityType, serializer);
         using var stream = _fileSystem.File.Create(path);
         serializer.Serialize(stream, objectsMap);
     }

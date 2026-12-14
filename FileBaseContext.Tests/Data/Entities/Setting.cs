@@ -1,16 +1,19 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FileBaseContext.Tests.Data.Entities
 {
     public class Setting : Base
     {
         [ForeignKey("User")]
-        public int UserId { get; set; }
+        public int UserId { get; init; }
 
-        public virtual User User { get; set; }
+        public virtual User User { get; init; } = null!;
 
-        public string Key { get; set; }
+        [MaxLength(255)]
+        public string Key { get; init; } = null!;
 
-        public string Value { get; set; }
+        [MaxLength(255)]
+        public string Value { get; init; } = null!;
     }
 }

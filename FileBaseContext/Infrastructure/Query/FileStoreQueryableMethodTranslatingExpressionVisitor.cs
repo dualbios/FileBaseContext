@@ -236,8 +236,8 @@ public class FileBaseContextQueryableMethodTranslatingExpressionVisitor : Querya
             var original2 = resultSelector.Parameters[1];
 
             var newResultSelectorBody = new ReplacingExpressionVisitor(
-                new Expression[] { original1, original2 },
-                new[] { groupByShaper.KeySelector, groupByShaper }).Visit(resultSelector.Body);
+                [original1, original2],
+                [groupByShaper.KeySelector, groupByShaper]).Visit(resultSelector.Body);
 
             newResultSelectorBody = ExpandSharedTypeEntities(inMemoryQueryExpression, newResultSelectorBody);
             var newShaper = _projectionBindingExpressionVisitor.Translate(inMemoryQueryExpression, newResultSelectorBody);
@@ -1041,7 +1041,8 @@ public class FileBaseContextQueryableMethodTranslatingExpressionVisitor : Querya
         var replacement2 = AccessField(transparentIdentifierType, transparentIdentifierParameter, "Inner");
         var newResultSelector = Expression.Lambda(
             new ReplacingExpressionVisitor(
-                    new[] { original1, original2 }, new[] { replacement1, replacement2 })
+                    [original1, original2],
+                    [replacement1, replacement2])
                 .Visit(resultSelector.Body),
             transparentIdentifierParameter);
 
@@ -1117,7 +1118,7 @@ public class FileBaseContextQueryableMethodTranslatingExpressionVisitor : Querya
                 source = Visit(source);
 
                 return TryExpand(source, MemberIdentity.Create(navigationName))
-                       ?? methodCallExpression.Update(null!, new[] { source, methodCallExpression.Arguments[1] });
+                       ?? methodCallExpression.Update(null!, [source, methodCallExpression.Arguments[1]]);
             }
 
             return base.VisitMethodCall(methodCallExpression);

@@ -12,7 +12,15 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace kDg.FileBaseContext.Storage;
 
-public class FileBaseContextTable<TKey> : IFileBaseContextTable
+internal interface ISharedTable
+{
+    IEntityType SharedRoot { get; }
+    bool NeedsReload { get; set; }
+    void Load();
+    void SaveShared(IEnumerable<ISharedTable> tables);
+}
+
+public class FileBaseContextTable<TKey> : IFileBaseContextTable, ISharedTable
 {
     private readonly IEntityType _entityType;
     private readonly IFileBaseContextFileManager _fileManager;
@@ -39,6 +47,26 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
     }
 
     public IEnumerable<object[]> Rows => _rows.Values;
+
+    IEntityType ISharedTable.SharedRoot => _fileManager is FileBaseContextFileManager
+        && _serializer is JsonRowDataSerializer { SharesTable: true } ? _entityType.GetRootType() : null;
+
+    bool ISharedTable.NeedsReload { get; set; }
+
+    void ISharedTable.SaveShared(IEnumerable<ISharedTable> tables)
+    {
+        var changes = tables.Cast<FileBaseContextTable<TKey>>()
+            .Select(t => new JsonTableChange<TKey>(
+                (JsonRowDataSerializer)t._serializer, t.ConvertToProvider(t._rows), t.ImportRows))
+            .ToList();
+        ((FileBaseContextFileManager)_fileManager).SaveShared(_entityType, changes);
+    }
+
+    private void ImportRows(Dictionary<TKey, object[]> rows)
+    {
+        foreach (var (key, values) in ConvertFromProvider(rows))
+            _rows.Add(key, values);
+    }
 
     public void Create(IUpdateEntry entry)
     {
@@ -243,8 +271,20 @@ public class FileBaseContextTable<TKey> : IFileBaseContextTable
             generator = new FileBaseContextIntegerValueGenerator<TProperty>(propertyIndex);
             _integerGenerators[propertyIndex] = generator;
 
+            if (property.IsPrimaryKey() && _serializer is JsonRowDataSerializer { SharesTable: true } json)
+            {
+                foreach (var row in json.UnmappedRows)
+                    generator.Bump(row);
+            }
+
             foreach (var table in tables)
             {
+                // The root owns the key generator, but any type can discover a
+                // higher key when reading or merging the shared JSON file.
+                if (property.IsPrimaryKey() && table is FileBaseContextTable<TKey> typed
+                    && typed._serializer is JsonRowDataSerializer { SharesTable: true } shared)
+                    shared.KeyRead += generator.Bump;
+
                 foreach (var row in table.Rows)
                 {
                     generator.Bump(row);

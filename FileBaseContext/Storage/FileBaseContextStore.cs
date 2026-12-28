@@ -82,49 +82,63 @@ internal class FileBaseContextStore : IFileBaseContextStore
     public int ExecuteTransaction(IList<IUpdateEntry> entries)
     {
         var rowsAffected = 0;
-
-        lock (_lock) {
-            foreach (IUpdateEntry entry in entries) {
-                var entityType = entry.EntityType;
-
-                var table = EnsureTable(entityType);
-
-                if (entry.SharedIdentityEntry != null)
+        var otherTables = new HashSet<IFileBaseContextTable>();
+        lock (_lock)
+        {
+            var sharedTables = new HashSet<ISharedTable>();
+            try
+            {
+                foreach (IUpdateEntry entry in entries)
                 {
-                    if (entry.EntityState == EntityState.Deleted)
+                    var table = EnsureTable(entry.EntityType);
+                    if (table is ISharedTable { SharedRoot: not null } shared)
+                        sharedTables.Add(shared);
+                    else
+                        otherTables.Add(table);
+
+                    if (entry.SharedIdentityEntry != null)
                     {
-                        continue;
+                        if (entry.EntityState == EntityState.Deleted)
+                        {
+                            continue;
+                        }
+
+                        table.Delete(entry.SharedIdentityEntry);
                     }
 
-                    table.Delete(entry.SharedIdentityEntry);
+                    switch (entry.EntityState)
+                    {
+                        case EntityState.Added:
+                            table.Create(entry);
+                            break;
+
+                        case EntityState.Deleted:
+                            table.Delete(entry);
+                            break;
+
+                        case EntityState.Modified:
+                            table.Update(entry);
+                            break;
+                    }
+
+                    rowsAffected++;
                 }
 
-                switch (entry.EntityState)
-                {
-                    case EntityState.Added:
-                        table.Create(entry);
-                        break;
-
-                    case EntityState.Deleted:
-                        table.Delete(entry);
-                        break;
-
-                    case EntityState.Modified:
-                        table.Update(entry);
-                        break;
-                }
-
-                rowsAffected++;
+                // Merge once per shared JSON file, after converting all affected types.
+                foreach (var group in sharedTables.GroupBy(t => t.SharedRoot))
+                    group.First().SaveShared(group);
+            }
+            catch
+            {
+                // A failed save must not leave uncommitted rows visible on the next query.
+                foreach (var table in sharedTables)
+                    table.NeedsReload = true;
+                throw;
             }
         }
 
-        foreach (IFileBaseContextTable table in entries
-                     .Select(x => EnsureTable(x.EntityType))
-                     .GroupBy(x => x)
-                     .Select(x => x.Key))
-        {
+        foreach (var table in otherTables)
             table.Save();
-        }
 
         return rowsAffected;
     }
@@ -174,6 +188,11 @@ internal class FileBaseContextStore : IFileBaseContextStore
             if (!_tables.TryGetValue(key, out var table))
             {
                 _tables.Add(key, table = _tableFactory.Create(currentEntityType, baseTable));
+            }
+            else if (table is ISharedTable { NeedsReload: true } stale)
+            {
+                stale.Load();
+                stale.NeedsReload = false;
             }
 
             baseTable = table;

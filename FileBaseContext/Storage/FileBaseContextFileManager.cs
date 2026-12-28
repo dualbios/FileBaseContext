@@ -48,6 +48,8 @@ public class FileBaseContextFileManager : IFileBaseContextFileManager
         catch (Exception ex)
         when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
+            if (serializer is JsonRowDataSerializer { SharesTable: true } json)
+                json.ResetSnapshot();
         }
 
         return rows;
@@ -55,8 +57,34 @@ public class FileBaseContextFileManager : IFileBaseContextFileManager
 
     public void Save<TKey>(IEntityType entityType, Dictionary<TKey, object[]> objectsMap, IRowDataSerializer serializer)
     {
+        if (serializer is JsonRowDataSerializer { SharesTable: true } json)
+        {
+            SaveShared<TKey>(entityType, [new(json, objectsMap)]);
+            return;
+        }
+
         string path = GetFileName(entityType, serializer);
         using var stream = _fileSystem.File.Create(path);
         serializer.Serialize(stream, objectsMap);
+    }
+
+    internal void SaveShared<TKey>(IEntityType entityType,
+        IReadOnlyList<JsonTableChange<TKey>> changes)
+    {
+        var json = changes[0].Serializer;
+        string path = GetFileName(entityType, json);
+        if (!_fileSystem.File.Exists(path))
+        {
+            var contents = json.Merge(Stream.Null, changes);
+            using var created = _fileSystem.File.Open(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            created.Write(contents);
+            return;
+        }
+
+        using var stream = _fileSystem.File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var bytes = json.Merge(stream, changes);
+        stream.Position = 0;
+        stream.Write(bytes);
+        stream.SetLength(bytes.Length);
     }
 }
